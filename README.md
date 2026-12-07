@@ -2,3 +2,5 @@
 
 A small Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts) into a fresher-only feed.
 Run the tests: `pip install pytest && pytest -q`. Three tests fail today. See `ISSUE.md`.
+
+**Live Demo:** https://job-feed-starter-seven.vercel.app/
