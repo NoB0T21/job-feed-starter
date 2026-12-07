@@ -30,7 +30,7 @@ All 3 tests in `tests/test_feed.py` fail against the current `jobfeed/feed.py` i
    - Because `is_fresher(job)` checks `y is not None and y <= 1`, valid fresher posts like `"0-2 yrs"` and `"1-3 years"` are wrongly excluded from `fresher_feed`.
 
 3. **Case-sensitive and tracking-param-sensitive deduplication (`dedupe` in `jobfeed/feed.py`)**
-   - `dedupe(jobs)` builds keys as `(j["company"], j["title"], j["city"])` using raw strings.
+   - `dedupe(jobs)` builds keys as `rd problem?(j["company"], j["title"], j["city"])` using raw strings.
    - Posts with differing casing (e.g., `"Data Analyst"` vs `"DATA ANALYST"`, `"Pune"` vs `"pune"`) or city aliases (e.g., `"Delhi"` vs `"New Delhi"`) are treated as distinct.
    - `test_dedupe_ignores_case_and_tracking_params` also highlights tracking query parameters on `url` (e.g., `https://x/1` vs `https://x/1?utm_source=feed`), which should be normalized/ignored when deduplicating.
 
