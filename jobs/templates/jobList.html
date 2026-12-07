@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresher Job Feed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="mx-auto max-w-4xl px-4 py-3.5 sm:px-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-lg font-bold tracking-tight text-white sm:text-xl shrink-0">Fresher Job Feed</h1>
+
+        <form id="filter-form" class="flex flex-1 items-center gap-2 sm:max-w-xl" onsubmit="return false;">
+          <label for="search-input" class="sr-only">Search role</label>
+          <input
+            id="search-input"
+            type="search"
+            value="{{ selected_q }}"
+            placeholder="Search role (e.g. analyst, backend)..."
+            class="w-full min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          />
+          <button
+            id="search-btn"
+            type="submit"
+            class="shrink-0 rounded-xl bg-emerald-500 px-3.5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 active:bg-emerald-300 transition"
+          >
+            Search
+          </button>
+          <button
+            id="filter-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="filter-panel"
+            class="shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700 active:bg-slate-600 transition"
+          >
+            Filter
+          </button>
+        </form>
+      </div>
+
+      <div id="filter-panel" class="hidden mt-3 rounded-xl border border-slate-800 bg-slate-950/95 p-3.5 shadow-lg">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+          <div class="sm:col-span-5">
+            <label for="city-select" class="mb-1 block text-xs font-medium text-slate-400">City</label>
+            <select
+              id="city-select"
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            >
+              <option value="">All cities</option>
+              {% for city in cities %}
+              <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sm:col-span-5">
+            <label for="experience-select" class="mb-1 block text-xs font-medium text-slate-400">Experience</label>
+            <select
+              id="experience-select"
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            >
+              <option value="fresher" {% if selected_experience == "fresher" %}selected{% endif %}>Fresher (0-1 yrs)</option>
+              <option value="experienced" {% if selected_experience == "experienced" %}selected{% endif %}>Experienced (2+ yrs)</option>
+              <option value="all" {% if selected_experience == "all" %}selected{% endif %}>All experience</option>
+              {% for exp in experiences %}
+              <option value="{{ exp }}" {% if exp == selected_experience %}selected{% endif %}>{{ exp }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <button
+              id="clear-btn"
+              type="button"
+              class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700 active:bg-slate-600 transition"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+    <div class="mb-4 flex items-center justify-between">
+      <p class="text-xs text-slate-400 sm:text-sm">Sorted newest first</p>
+      <span id="result-count" class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-400 ring-1 ring-inset ring-emerald-500/30">
+        {{ jobs|length }} jobs
+      </span>
+    </div>
+    <div id="status-banner" class="hidden mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"></div>
+
+    <div id="jobs-container" class="space-y-3">
+      {% for job in jobs %}
+      <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-slate-700 sm:p-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div class="min-w-0">
+            <h2 class="text-base font-semibold text-white sm:text-lg">{{ job.title }}</h2>
+            <p class="mt-0.5 text-sm font-medium text-emerald-400">{{ job.company }}</p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+              <span class="rounded-lg bg-slate-800 px-2.5 py-1">{{ job.city }}</span>
+              <span class="rounded-lg bg-slate-800 px-2.5 py-1">{{ job.experience }}</span>
+              <span class="text-slate-400">Posted {{ job.posted_on }}</span>
+            </div>
+          </div>
+          <a
+            href="{{ job.url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition"
+          >
+            Apply
+          </a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+        No matching fresher jobs found. Try clearing your filters.
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <script>
+    const filterForm = document.getElementById("filter-form");
+    const searchInput = document.getElementById("search-input");
+    const filterToggleBtn = document.getElementById("filter-toggle-btn");
+    const filterPanel = document.getElementById("filter-panel");
+    const citySelect = document.getElementById("city-select");
+    const experienceSelect = document.getElementById("experience-select");
+    const clearBtn = document.getElementById("clear-btn");
+    const jobsContainer = document.getElementById("jobs-container");
+    const resultCount = document.getElementById("result-count");
+    const statusBanner = document.getElementById("status-banner");
+
+    let debounceTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderJobs(jobs) {
+      resultCount.textContent = `${jobs.length} job${jobs.length === 1 ? "" : "s"}`;
+
+      if (!jobs.length) {
+        jobsContainer.innerHTML = `
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+            No matching fresher jobs found. Try clearing your filters.
+          </div>`;
+        return;
+      }
+
+      jobsContainer.innerHTML = jobs
+        .map(
+          (job) => `
+          <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-slate-700 sm:p-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0">
+                <h2 class="text-base font-semibold text-white sm:text-lg">${escapeHtml(job.title)}</h2>
+                <p class="mt-0.5 text-sm font-medium text-emerald-400">${escapeHtml(job.company)}</p>
+                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                  <span class="rounded-lg bg-slate-800 px-2.5 py-1">${escapeHtml(job.city)}</span>
+                  <span class="rounded-lg bg-slate-800 px-2.5 py-1">${escapeHtml(job.experience)}</span>
+                  <span class="text-slate-400">Posted ${escapeHtml(job.posted_on)}</span>
+                </div>
+              </div>
+              <a
+                href="${escapeHtml(job.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition"
+              >
+                Apply
+              </a>
+            </div>
+          </article>`
+        )
+        .join("");
+    }
+
+    async function fetchJobs() {
+      const params = new URLSearchParams();
+      const city = citySelect.value.trim();
+      const q = searchInput.value.trim();
+      const experience = experienceSelect.value.trim();
+      if (city) params.set("city", city);
+      if (q) params.set("q", q);
+      if (experience) params.set("experience", experience);
+
+      statusBanner.classList.add("hidden");
+      try {
+        const res = await fetch(`/jobs?${params.toString()}`);
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        const data = await res.json();
+        renderJobs(data);
+      } catch (err) {
+        statusBanner.textContent = "Could not load jobs. Please try again.";
+        statusBanner.classList.remove("hidden");
+      }
+    }
+
+    filterForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(debounceTimer);
+      fetchJobs();
+    });
+
+    filterToggleBtn.addEventListener("click", () => {
+      const isHidden = filterPanel.classList.toggle("hidden");
+      filterToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+    });
+
+    searchInput.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchJobs, 200);
+    });
+
+    citySelect.addEventListener("change", fetchJobs);
+    experienceSelect.addEventListener("change", fetchJobs);
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      citySelect.value = "";
+      experienceSelect.value = "fresher";
+      fetchJobs();
+    });
+  </script>
+</body>
+</html>
