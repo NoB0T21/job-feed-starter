@@ -25,11 +25,6 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-+6z6pu-j8rpk-5%6g=_sk
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [".vercel.app", "127.0.0.1", "localhost"]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
-
 
 # Application definition
 
